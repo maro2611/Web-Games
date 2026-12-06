@@ -1,5 +1,27 @@
 [
   {
+    "slug": "sticker-maker",
+    "title": "Sticker Maker",
+    "desc": "اعمل ستيكرات واتساب من صورك وفيديوهاتك والكوميكس: قص، كتابة وإيموجي، إزالة خلفية، وفيديو بالصوت.",
+    "platform": "Android",
+    "wallpaper": "images/games/sticker-maker.jpg",
+    "screenshots": [],
+    "minAndroid": "10",
+    "ram": "2 GB",
+    "added": "2026-12-06",
+    "hidden": false,
+    "hue": 205,
+    "versions": [
+      {
+        "version": "0.7",
+        "date": "2026-12-06",
+        "size": "13.5 MB",
+        "changelog": "أول إصدار على Kaboom.",
+        "url": "https://maro2611.github.io/Web-Games/downloads/Sticker-Maker-0.7.apk"
+      }
+    ]
+  },
+  {
     "slug": "shopak-el-segel",
     "title": "شباك السجل",
     "desc": "محاكاة موظف السجل المدني المصري: أنت على الشباك بتخلّص ورق الناس، وتقرر تمشي صح ولا تقبل الرشوة.",
