@@ -32,6 +32,59 @@
   function byNewest(a, b) { return new Date(b.added) - new Date(a.added); }
   function gameUrl(g) { return "game.html?g=" + encodeURIComponent(g.slug); }
 
+  /* ---------- sharing ---------- */
+  function siteBase() { return location.origin + location.pathname.replace(/[^\/]*$/, ""); }
+  function openShare(g) {
+    var page = siteBase() + gameUrl(g), pretty = siteBase() + "g/" + encodeURIComponent(g.slug) + ".html";
+    var url = page, text = "حمّل لعبة " + g.title + " من Kaboom";
+    var old = $(".share-back");
+    if (old) old.remove();
+
+    function close() { back.remove(); document.removeEventListener("keydown", onKey); }
+    function onKey(e) { if (e.key === "Escape") close(); }
+    function link(label) { return h("a", { class: "btn secondary", target: "_blank", rel: "noopener", text: label }); }
+    var wa = link("واتساب"), fb = link("فيسبوك"), tg = link("تليجرام"), x = link("X");
+    function fill() {
+      var u = encodeURIComponent(url), t = encodeURIComponent(text);
+      wa.href = "https://wa.me/?text=" + encodeURIComponent(text + "\n" + url);
+      fb.href = "https://www.facebook.com/sharer/sharer.php?u=" + u;
+      tg.href = "https://t.me/share/url?url=" + u + "&text=" + t;
+      x.href = "https://twitter.com/intent/tweet?url=" + u + "&text=" + t;
+    }
+    fill();
+
+    var copy = h("button", { class: "btn secondary", type: "button", text: "نسخ الرابط" });
+    copy.addEventListener("click", function () {
+      function fail() { window.prompt("انسخ الرابط", url); }
+      if (!navigator.clipboard) return fail();
+      navigator.clipboard.writeText(url).then(function () { copy.textContent = "اتنسخ"; }, fail);
+    });
+    var more = navigator.share ? h("button", { class: "btn secondary", type: "button", text: "تطبيقات تانية" }) : null;
+    if (more) more.addEventListener("click", function () { navigator.share({ title: g.title, text: text, url: url }).catch(function () {}); });
+    var x0 = h("button", { class: "btn block", type: "button", text: "إغلاق" });
+    x0.addEventListener("click", close);
+
+    var back = h("div", { class: "share-back" }, [
+      h("div", { class: "share-sheet panel", role: "dialog", "aria-modal": "true", "aria-label": "مشاركة " + g.title }, [
+        h("h3", { text: "شارك " + g.title }),
+        h("div", { class: "share-grid" }, [wa, fb, tg, x, copy, more]),
+        x0
+      ])
+    ]);
+    back.addEventListener("click", function (e) { if (e.target === back) close(); });
+    document.addEventListener("keydown", onKey);
+    document.body.appendChild(back);
+    x0.focus();
+
+    /* the small g/<slug>.html page gives the chat apps a title and picture; use it only when it exists */
+    if (window.fetch) fetch(pretty, { method: "HEAD" }).then(function (r) { if (r.ok) { url = pretty; fill(); } }, function () {});
+  }
+  function shareButton(g, label, cls) {
+    var b = h("button", { class: cls, type: "button", text: label });
+    b.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); openShare(g); });
+    return b;
+  }
+
   /* ---------- shared layout ---------- */
   function renderChrome(page) {
     var header = h("header", { class: "site-header" }, [
@@ -146,7 +199,8 @@
         h("h3", { text: g.title }),
         h("p", { class: "desc", text: g.desc }),
         meta,
-        h("a", { class: "btn block", href: url, text: "تفاصيل وتحميل" })
+        h("a", { class: "btn block", href: url, text: "تفاصيل وتحميل" }),
+        shareButton(g, "مشاركة", "btn secondary block share-btn")
       ])
     ]);
     /* pressing the card (anywhere on it): it sinks, fiery sparks fly from the finger, then the game page opens */
@@ -449,13 +503,7 @@
     card.appendChild(h("p", { class: "note", text: "ممكن الموبايل يظهر تحذير عادي لأي ملف APK جاي من برّه المتجر. ده متوقع للملفات اللي مش على Google Play." }));
     right.appendChild(card);
 
-    var share = h("button", { class: "btn secondary block", type: "button", text: "نسخ رابط اللعبة" });
-    share.addEventListener("click", function () {
-      if (navigator.clipboard) navigator.clipboard.writeText(location.origin + location.pathname.replace(/[^\/]*$/, "") + "g/" + g.slug + ".html").then(function () {
-        share.textContent = "اتنسخ";
-        setTimeout(function () { share.textContent = "نسخ رابط اللعبة"; }, 1500);
-      }, function () {});
-    });
+    var share = shareButton(g, "مشاركة اللعبة", "btn block");
     var qrBox = h("div", { class: "qr", hidden: "hidden" });
     var qrBtn = h("button", { class: "btn secondary block", type: "button", text: "عرض QR للصفحة" });
     qrBtn.addEventListener("click", function () {
